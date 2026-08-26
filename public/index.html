@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaaS Developer Console & API Explorer</title>
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background Glows -->
+  <div class="glow-sphere glow-1"></div>
+  <div class="glow-sphere glow-2"></div>
+
+  <!-- Header / Navigation -->
+  <header>
+    <div class="nav-container">
+      <div class="logo">
+        <div class="logo-icon">
+          <i data-lucide="cpu"></i>
+        </div>
+        <span>SaaS<span>Core</span></span>
+      </div>
+      <div class="api-status">
+        <span class="status-indicator online"></span>
+        <span>API Status: <strong>Online</strong></span>
+      </div>
+      <nav>
+        <div id="unauthenticated-nav" class="nav-actions">
+          <button id="btn-show-login" class="btn btn-secondary">Masuk</button>
+          <button id="btn-show-register" class="btn btn-primary">Daftar</button>
+        </div>
+        <div id="authenticated-nav" class="nav-actions hidden">
+          <span id="user-email-display" class="user-email">email@domain.com</span>
+          <button id="btn-logout" class="btn btn-danger btn-icon-only" title="Keluar">
+            <i data-lucide="log-out"></i>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+    <!-- Hero / Welcome Section -->
+    <section class="hero-section">
+      <h1>Dashboard Developer & <span class="gradient-text">Eksplorer API</span></h1>
+      <p class="hero-subtitle">Keluarkan kekuatan API SaaS data kompleks dengan autentikasi JWT dan manajemen API Key instan.</p>
+    </section>
+
+    <!-- Auth Grid (Shows when not logged in) -->
+    <section id="auth-section" class="auth-section">
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button id="tab-login" class="auth-tab active">Masuk</button>
+          <button id="tab-register" class="auth-tab">Registrasi</button>
+        </div>
+        
+        <!-- Login Form -->
+        <form id="form-login" class="auth-form">
+          <div class="form-group">
+            <label for="login-email">Alamat Email</label>
+            <div class="input-wrapper">
+              <i data-lucide="mail"></i>
+              <input type="email" id="login-email" placeholder="nama@perusahaan.com" required autocomplete="email">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="login-password">Kata Sandi</label>
+            <div class="input-wrapper">
+              <i data-lucide="lock"></i>
+              <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">
+            <span>Masuk ke Akun</span>
+            <i data-lucide="arrow-right"></i>
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="form-register" class="auth-form hidden">
+          <div class="form-group">
+            <label for="register-email">Alamat Email</label>
+            <div class="input-wrapper">
+              <i data-lucide="mail"></i>
+              <input type="email" id="register-email" placeholder="nama@perusahaan.com" required autocomplete="email">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="register-password">Kata Sandi</label>
+            <div class="input-wrapper">
+              <i data-lucide="lock"></i>
+              <input type="password" id="register-password" placeholder="Minimal 6 karakter" required autocomplete="new-password">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">
+            <span>Daftar Akun Baru</span>
+            <i data-lucide="user-plus"></i>
+          </button>
+        </form>
+        
+        <div id="auth-alert" class="alert hidden"></div>
+      </div>
+    </section>
+
+    <!-- Dashboard Content (Logged In) -->
+    <div id="dashboard-section" class="dashboard-content hidden">
+      <!-- Top Overview Row -->
+      <div class="dashboard-grid-top">
+        <!-- API Keys Card -->
+        <div class="card api-keys-card">
+          <div class="card-header">
+            <div class="header-title">
+              <i data-lucide="key" class="text-purple"></i>
+              <h3>Manajemen API Key</h3>
+            </div>
+            <button id="btn-generate-key" class="btn btn-primary btn-sm">
+              <i data-lucide="plus"></i>
+              <span>Buat Key Baru</span>
+            </button>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">Gunakan token rahasia ini untuk mengautentikasi permintaan aplikasi Anda ke endpoint SaaS utama.</p>
+            <div class="table-container">
+              <table id="table-api-keys">
+                <thead>
+                  <tr>
+                    <th>API Key</th>
+                    <th>Status</th>
+                    <th>Dibuat Pada</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="keys-list-body">
+                  <tr>
+                    <td colspan="4" class="text-center text-muted">Belum ada API Key. Silakan buat baru.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Info / Documentation Card -->
+        <div class="card doc-card">
+          <div class="card-header">
+            <div class="header-title">
+              <i data-lucide="book-open" class="text-emerald"></i>
+              <h3>Panduan Cepat API</h3>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="doc-item">
+              <span class="badge badge-get">GET</span>
+              <code class="endpoint-code">/api/v1/data</code>
+            </div>
+            <p class="doc-text">Mengambil data terstruktur SaaS dengan parameter filter kategori, limit data, dan paginasi halaman.</p>
+            
+            <div class="doc-headers-list">
+              <div class="doc-header-row">
+                <span class="header-name">x-api-key</span>
+                <span class="header-desc">API Key aktif Anda (Wajib disertakan)</span>
+              </div>
+            </div>
+
+            <div class="doc-params-list">
+              <h4>Query Parameter Opsional:</h4>
+              <ul>
+                <li><code>category</code>: Weather, OpenRouter, Finance, E-commerce, SmartHome</li>
+                <li><code>limit</code>: Jumlah data per halaman (Default: 10)</li>
+                <li><code>page</code>: Halaman data ke-n (Default: 1)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Playground and Data visualization Grid -->
+      <div class="dashboard-grid-bottom">
+        <!-- API Playground Card -->
+        <div class="card playground-card">
+          <div class="card-header">
+            <div class="header-title">
+              <i data-lucide="terminal" class="text-cyan"></i>
+              <h3>API Playground</h3>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="playground-form" class="playground-grid">
+              <div class="form-row">
+                <div class="form-group col-key">
+                  <label for="play-api-key">API Key Pengujian</label>
+                  <select id="play-api-key" class="form-select" required>
+                    <option value="" disabled selected>Pilih API Key Anda...</option>
+                  </select>
+                </div>
+                <div class="form-group col-cat">
+                  <label for="play-category">Filter Kategori</label>
+                  <select id="play-category" class="form-select">
+                    <option value="">Semua Kategori</option>
+                    <option value="Weather">Weather (IoT Cuaca)</option>
+                    <option value="OpenRouter">OpenRouter (AI LLM)</option>
+                    <option value="Finance">Finance (Saham Pasar)</option>
+                    <option value="E-commerce">E-commerce (Produk)</option>
+                    <option value="SmartHome">SmartHome (Perangkat)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group col-limit">
+                  <label for="play-limit">Limit Data</label>
+                  <input type="number" id="play-limit" class="form-control" value="10" min="1" max="50">
+                </div>
+                <div class="form-group col-page">
+                  <label for="play-page">Halaman (Page)</label>
+                  <input type="number" id="play-page" class="form-control" value="1" min="1">
+                </div>
+                <div class="form-group col-submit">
+                  <button type="submit" id="btn-send-request" class="btn btn-cyan btn-full">
+                    <i data-lucide="send"></i>
+                    <span>Kirim Request</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Console Result Output -->
+            <div class="console-box">
+              <div class="console-header">
+                <span class="console-title">Response JSON</span>
+                <span id="response-status-badge" class="response-status hidden">200 OK</span>
+              </div>
+              <pre class="console-body"><code id="console-output">// Hasil response API akan ditampilkan di sini setelah Anda mengirimkan request...</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- SaaS Data Grid Explorer & Charts Card -->
+        <div class="card explorer-card">
+          <div class="card-header">
+            <div class="header-title">
+              <i data-lucide="database" class="text-primary"></i>
+              <h3>SaaS Data Explorer</h3>
+            </div>
+            <div class="explorer-tabs">
+              <button id="tab-data-table" class="explorer-tab active">Tabel Data</button>
+              <button id="tab-data-chart" class="explorer-tab">Analitik Grafik</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- Table View -->
+            <div id="explorer-table-view" class="explorer-view">
+              <div class="table-container">
+                <table id="table-saas-data">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Nama Item</th>
+                      <th>Kategori</th>
+                      <th>Deskripsi</th>
+                      <th>Detail Tambahan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="saas-data-body">
+                    <tr>
+                      <td colspan="5" class="text-center text-muted">Kirim request API di panel kiri untuk melihat dan mengeksplorasi data di tabel ini.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              
+              <!-- Pagination controls -->
+              <div class="pagination-footer">
+                <div class="pagination-info">
+                  Menampilkan <span id="paginated-start">0</span> - <span id="paginated-end">0</span> dari <span id="paginated-total">0</span> data
+                </div>
+                <div class="pagination-buttons">
+                  <button id="btn-prev-page" class="btn btn-secondary btn-sm" disabled>Sebelumnya</button>
+                  <button id="btn-next-page" class="btn btn-secondary btn-sm" disabled>Berikutnya</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chart View -->
+            <div id="explorer-chart-view" class="explorer-view hidden">
+              <div class="chart-container">
+                <canvas id="analyticsChart"></canvas>
+              </div>
+              <div id="chart-hint" class="chart-hint-box">
+                <i data-lucide="info"></i>
+                <p id="chart-hint-text">Grafik memvisualisasikan metrik numerik dari kategori data saat ini (mis. Latensi untuk AI, Suhu untuk Cuaca, Harga untuk Finansial, atau Rating untuk E-commerce).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast hidden">
+    <div class="toast-content">
+      <i id="toast-icon" data-lucide="info"></i>
+      <span id="toast-message">Notifikasi</span>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-container">
+      <p>&copy; 2026 SaaS Core API Client Console. Dibuat untuk keperluan UCP.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
